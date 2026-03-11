@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Fun Facts</title>
+  <style>
+    :root {
+      --bg-top: #f4efe6;
+      --bg-bottom: #d5e8f0;
+      --panel: rgba(255, 252, 247, 0.88);
+      --text: #1e2a2f;
+      --accent: #d95d39;
+      --accent-dark: #a44024;
+      --muted: #5d6c72;
+      --shadow: 0 24px 60px rgba(30, 42, 47, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(217, 93, 57, 0.2), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(56, 121, 140, 0.2), transparent 35%),
+        linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+    }
+
+    .card {
+      width: min(720px, 100%);
+      background: var(--panel);
+      border: 1px solid rgba(30, 42, 47, 0.08);
+      border-radius: 28px;
+      padding: 40px 32px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-dark);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 0.95;
+    }
+
+    .lead {
+      margin: 16px 0 28px;
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 52ch;
+    }
+
+    .fact-box {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 28px;
+      background: linear-gradient(135deg, rgba(217, 93, 57, 0.12), rgba(56, 121, 140, 0.1));
+      border: 1px solid rgba(30, 42, 47, 0.08);
+      min-height: 170px;
+      display: flex;
+      align-items: center;
+    }
+
+    .fact-box::before {
+      content: "";
+      position: absolute;
+      inset: auto -40px -40px auto;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    #fact {
+      position: relative;
+      margin: 0;
+      font-size: clamp(1.35rem, 3.6vw, 2rem);
+      line-height: 1.35;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font: inherit;
+      font-size: 1rem;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease;
+      box-shadow: 0 14px 30px rgba(169, 64, 36, 0.28);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 32px rgba(169, 64, 36, 0.32);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .counter {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .fade-in {
+      animation: fadeUp 240ms ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        padding: 28px 20px;
+        border-radius: 22px;
+      }
+
+      .fact-box {
+        padding: 22px;
+        min-height: 200px;
+      }
+
+      .actions {
+        align-items: stretch;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">Tiny Curiosities</p>
+    <h1>Random Fun Facts</h1>
+    <p class="lead">Tap the button to cycle through a mix of science, nature, and weird little details that are actually true.</p>
+
+    <section class="fact-box" aria-live="polite">
+      <p id="fact">Loading a fact...</p>
+    </section>
+
+    <div class="actions">
+      <button id="new-fact" type="button">Show me another fact</button>
+      <p class="counter" id="counter">Fact 0 of 0</p>
+    </div>
+  </main>
+
+  <script>
+    const facts = [
+      "Octopuses have three hearts, and two of them stop beating when the animal swims.",
+      "Bananas are berries, but strawberries are not.",
+      "Honey never really spoils when it is stored in a sealed container.",
+      "A day on Venus is longer than a year on Venus.",
+      "Wombats produce cube-shaped droppings.",
+      "The Eiffel Tower can grow a little taller in summer because metal expands in heat.",
+      "Sea otters hold hands while sleeping so they do not drift apart.",
+      "There are more possible chess games than there are atoms in the observable universe.",
+      "Sharks existed before trees.",
+      "The fingerprints of a koala are so close to human fingerprints that they can confuse forensic analysis."
+    ];
+
+    const factElement = document.getElementById("fact");
+    const counterElement = document.getElementById("counter");
+    const button = document.getElementById("new-fact");
+    let currentIndex = -1;
+
+    function showRandomFact() {
+      let nextIndex = currentIndex;
+
+      while (facts.length > 1 && nextIndex === currentIndex) {
+        nextIndex = Math.floor(Math.random() * facts.length);
+      }
+
+      currentIndex = nextIndex;
+      factElement.classList.remove("fade-in");
+      void factElement.offsetWidth;
+      factElement.textContent = facts[currentIndex];
+      counterElement.textContent = `Fact ${currentIndex + 1} of ${facts.length}`;
+      factElement.classList.add("fade-in");
+    }
+
+    button.addEventListener("click", showRandomFact);
+    showRandomFact();
+  </script>
+</body>
+</html>
